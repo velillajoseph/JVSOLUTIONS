@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+
+/* The site is dark-first; glass reads the page colours, so `dark:` follows the document. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Marcellus', 'Inter Variable', ui-serif, Georgia, serif;
+
+  /* Brand, sampled from the JV Solutions logo files. */
+  --color-ink: #05060c;
+  --color-night: #0a0c18;
+  --color-deep: #10132a;
+  --color-gold: #edbe00;
+  --color-gold-soft: #f6d750;
+  --color-ember: #f26b00;
+  --color-flame: #ff2800;
+  --color-sky: #00a2e9;
+  --color-indigo: #2b1972;
+  --color-cobalt: #2348a8;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ink font-sans text-white/95 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-gold) 45%, transparent);
+    color: white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* Custom classes are utilities, not `@layer components`: the glass kit and UI SDK inject their
+   own layered styles at the top of <head>, which can reorder the cascade layers so Tailwind's
+   base reset would override a component class. Utilities always come after base. */
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+@utility eyebrow {
+  @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-gold uppercase;
+  &::before {
+    content: '';
+    @apply h-px w-6 bg-gradient-to-r from-transparent to-gold;
+  }
+}
+@utility display {
+  @apply font-display tracking-[-0.01em] text-balance text-white;
+}
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-gold-soft) 0%, var(--color-gold) 35%, var(--color-ember) 70%, var(--color-flame) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Plain panels: the layout boxes. Glass stays on the controls and the small cards. */
+@utility panel {
+  @apply rounded-3xl border border-white/[0.08] bg-white/[0.035];
+}
+@utility textarea {
+  @apply block w-full resize-y rounded-[22px] border border-white/10 bg-white/[0.06] px-4 py-3 text-base text-white sm:text-[15px] placeholder:text-white/55;
+  @apply transition-colors focus:border-gold/60 focus:bg-white/[0.08] focus:outline-none;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-'] {
+    animation: none !important;
+  }
+}
+
+/* Reveal on scroll, progressive: content is visible without JS and with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .reveal-on [data-reveal] {
+    transition:
+      opacity 0.8s var(--ease-out-soft),
+      transform 0.8s var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+}
